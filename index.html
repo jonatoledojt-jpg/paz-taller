@@ -4561,8 +4561,31 @@ async function cargarCasosNexa() {
         ? "Te espera: " + (c.motivo_alerta ?? "")
         : (c.resumen_tecnico || c.falla_reportada || "");
     div.onclick = () => abrirCaso(c.id);
+    // Botón rápido para archivar/restaurar desde la lista, sin abrir el caso
+    // (los casos se apilan y mucho es basura -- esto deja barrerlos de un toque).
+    // Dueño y coordinador, igual que el resto de la bandeja.
+    if (perfil?.rol === "dueno" || perfil?.rol === "coordinador") {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = casoFiltro === "archivados" ? "Restaurar" : "Archivar";
+      b.style.cssText = "margin-top:8px;padding:5px 12px;font-size:12px;border-radius:999px;border:1px solid rgba(0,0,0,.15);background:#fff;color:#556;cursor:pointer";
+      b.onclick = (e) => { e.stopPropagation(); archivarCasoRapido(c, casoFiltro !== "archivados"); };
+      div.appendChild(b);
+    }
     $("nexaCasos").appendChild(div);
   });
+}
+
+// Archivar o restaurar un caso directo desde la lista (mismo efecto que el
+// botón dentro del caso), y refrescar la bandeja sin salir de ella.
+async function archivarCasoRapido(c, archivar) {
+  const { error } = await db.from("casos").update({
+    archivado: archivar,
+    estado_caso: archivar && c.estado_caso !== "convertido_a_ot" ? "archivado" : c.estado_caso,
+  }).eq("id", c.id);
+  if (error) { msg("casoError", "No se pudo archivar: " + error.message); return; }
+  actualizarBadgeCasos();
+  cargarCasosNexa();
 }
 
 // Las conversaciones que nacen dentro de la app todavía no generan casos:

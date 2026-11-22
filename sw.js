@@ -1,4 +1,4 @@
-﻿const CACHE = "paz-taller-v104";
+﻿const CACHE = "paz-taller-v105";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", e => {
