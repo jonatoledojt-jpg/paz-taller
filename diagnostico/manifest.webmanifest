@@ -1,0 +1,17 @@
+{
+  "name": "PAZ Diagnóstico",
+  "short_name": "Diagnóstico",
+  "description": "Diagnóstico de fallas con IA, ligado a las OT del taller.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F1215",
+  "theme_color": "#0F1215",
+  "lang": "es-CL",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icono.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
