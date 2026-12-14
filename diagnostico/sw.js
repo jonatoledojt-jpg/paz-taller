@@ -1,5 +1,5 @@
 // PAZ Diagnóstico: red primero, caché solo para abrir sin señal. Nunca guarda llamadas a Supabase.
-const CACHE = "paz-diagnostico-v1";
+const CACHE = "paz-diagnostico-v2";
 const BASE = ["./", "./index.html", "./manifest.webmanifest", "./icono.svg", "./icono-192.png", "./icono-512.png"];
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("paz-diagnostico-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

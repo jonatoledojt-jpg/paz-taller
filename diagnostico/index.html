@@ -126,6 +126,18 @@ details.razon .cuerpo{white-space:pre-wrap;margin-top:6px;max-height:50vh;overfl
   .panel{position:static}.panel .cuerpo{padding:0;overflow:visible}
   .hoja{border:none;border-radius:0;padding:0;max-width:none}
 }
+
+.divisor{display:flex;align-items:center;gap:10px;margin:22px 0 14px;color:var(--humo);font-size:12.5px}
+.divisor::before,.divisor::after{content:"";flex:1;height:1px;background:var(--linea)}
+.divisor b{color:var(--tinta);font-weight:650;background:var(--burbuja);border-radius:999px;padding:3px 10px}
+header.barra h1{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-width:0;flex:1}
+.ahora{background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--humo);padding:2px 0}
+.ahora b{color:var(--acento);font-weight:650}
+.ahora svg{width:12px;height:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--linea);background:var(--panel);border-radius:999px;padding:8px 14px;font-weight:600}
+.chip.on{border-color:var(--acento);color:var(--acento)}
+.mas{display:block;margin:0 auto 14px;color:var(--humo);font-size:13.5px;padding:6px 12px}
 </style>
 </head>
 <body>
@@ -140,41 +152,26 @@ details.razon .cuerpo{white-space:pre-wrap;margin-top:6px;max-height:50vh;overfl
     <div id="lError" class="error oculto"></div>
   </section>
 
-  <!-- Lista -->
-  <section id="vLista" class="oculto" style="display:flex;flex-direction:column;flex:1;min-height:0">
-    <header class="barra">
-      <h1>PAZ Diagnóstico<span class="sub">Conversaciones de diagnóstico por OT</span></h1>
-      <button class="icono" id="btnSalir" title="Salir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l-5-5 5-5M5 12h12"/></svg></button>
-    </header>
-    <div class="lista">
-      <input id="buscar" class="campo buscador" placeholder="Buscar por OT, patente o falla">
-      <div id="items"></div>
-    </div>
-    <button class="fab" id="btnNuevo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>Nuevo diagnóstico</button>
-  </section>
 
-  <!-- Chat -->
+  <!-- Chat único -->
   <section id="vChat" class="oculto" style="display:flex;flex-direction:column;flex:1;min-height:0">
     <header class="barra">
-      <button class="icono" id="btnVolver" title="Volver"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg></button>
-      <h1 id="cTitulo">—<span class="sub" id="cSub"></span></h1>
+      <h1>PAZ Diagnóstico<button class="ahora" id="btnAhora" title="Cambiar camión"><span id="ahoraTxt">Sin camión</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg></button></h1>
       <button class="icono" id="btnInforme" title="Generar informe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></svg></button>
       <button class="icono" id="btnMenu" title="Más"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg></button>
     </header>
     <div id="menu" class="menu oculto">
       <button data-m="informe">Generar informe</button>
-      <button data-m="verinforme">Ver último informe</button>
-      <button data-m="ot">Vincular a una OT</button>
-      <button data-m="renombrar">Cambiar nombre</button>
-      <button data-m="archivar">Archivar conversación</button>
+      <button data-m="camion">Cambiar de camión</button>
+      <button data-m="salir">Salir de la cuenta</button>
     </div>
-    <div class="chat" id="chat"></div>
+    <div class="chat" id="chat"><div id="hist"></div><div id="vivo"></div></div>
     <div class="composer">
-      <div class="previas" id="previas"></div>
+      <div class="previas oculto" id="previas"></div>
       <div class="caja">
         <button class="icono" id="btnCamara" title="Sacar foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
         <button class="icono" id="btnGaleria" title="Subir fotos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></button>
-        <textarea id="texto" rows="1" placeholder="Cuenta la falla, una medición o pregunta…"></textarea>
+        <textarea id="texto" rows="1" placeholder="Escribe, dicta o sube fotos… (di la patente y queda ligado al camión)"></textarea>
         <button class="icono" id="btnMic" title="Dictar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
         <button class="enviar" id="btnEnviar" title="Enviar"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
       </div>
@@ -197,20 +194,41 @@ details.razon .cuerpo{white-space:pre-wrap;margin-top:6px;max-height:50vh;overfl
   <div class="acciones">
     <button class="btn acento" id="btnGuardarOT">Guardar en la OT</button>
     <button class="btn sec" id="btnImprimir">Imprimir / PDF</button>
+    <button class="btn sec" id="btnVincular">Vincular a una OT</button>
     <button class="btn sec" id="btnRegenerar">Regenerar</button>
   </div>
 </section>
 
-<!-- Elegir OT -->
+<!-- Cambiar camión -->
+<div id="mCamion" class="modal oculto">
+  <div class="hojita">
+    <h3>¿De qué camión hablas?</h3>
+    <div style="font-size:14px;color:var(--humo)">Normalmente no hace falta: si escribes la patente en el mensaje, queda ligado solo.</div>
+    <input id="camPat" class="campo" placeholder="Patente (ej. SJDL43)" autocapitalize="characters">
+    <div class="chips" id="camChips"></div>
+    <div style="display:flex;gap:8px">
+      <button class="btn acento" id="camUsar" style="flex:1">Usar esta patente</button>
+      <button class="btn sec" id="camCancelar">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Informe: elegir camión -->
+<div id="mInf" class="modal oculto">
+  <div class="hojita">
+    <h3>¿Informe de qué camión?</h3>
+    <div class="resultados" id="infRes"></div>
+    <button class="btn sec" id="infCancelar">Cancelar</button>
+  </div>
+</div>
+
+<!-- Vincular OT -->
 <div id="mOT" class="modal oculto">
   <div class="hojita">
-    <h3 id="mOTTitulo">Nuevo diagnóstico</h3>
+    <h3>Vincular a una OT</h3>
     <input id="otBuscar" class="campo" placeholder="N° de OT, patente o cliente">
     <div class="resultados" id="otRes"></div>
-    <div style="display:flex;gap:8px">
-      <button class="btn sec" id="otSin" style="flex:1">Sin OT por ahora</button>
-      <button class="btn sec" id="otCancelar">Cancelar</button>
-    </div>
+    <button class="btn sec" id="otCancelar">Cancelar</button>
   </div>
 </div>
 
@@ -228,7 +246,7 @@ const hora = (t) => t ? new Date(t).toLocaleString("es-CL", { day: "numeric", mo
 const miles = (n) => Math.round(Number(n) || 0).toLocaleString("es-CL");
 const ocupado = (e) => ["en_cola", "pensando", "informe_en_cola"].includes(e);
 function toast(t, ms = 2600) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
-function ver(id) { for (const v of ["vLogin", "vLista", "vChat"]) $(v).classList.toggle("oculto", v !== id); }
+function ver(id) { for (const v of ["vLogin", "vChat"]) $(v).classList.toggle("oculto", v !== id); }
 
 // ---------- Markdown simple ----------
 function inline(s) {
@@ -273,8 +291,8 @@ function md(src) {
 }
 
 // ---------- Sesión ----------
-let sesion = null;
-async function token() { const { data } = await db.auth.getSession(); sesion = data.session; return sesion?.access_token; }
+let sesion = null, uid = null;
+async function token() { const { data } = await db.auth.getSession(); sesion = data.session; uid = sesion?.user?.id ?? null; return sesion?.access_token; }
 async function llamar(accion, datos = {}) {
   const t = await token();
   const r = await fetch(FN, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${t}`, apikey: SUPABASE_ANON }, body: JSON.stringify({ accion, ...datos }) });
@@ -289,155 +307,126 @@ $("lEntrar").onclick = async () => {
   arrancar();
 };
 $("lPass").onkeydown = (e) => { if (e.key === "Enter") $("lEntrar").click(); };
-$("btnSalir").onclick = async () => { if (confirm("¿Salir de la cuenta?")) { await db.auth.signOut(); ver("vLogin"); } };
 
-// ---------- Lista ----------
-let chats = [];
-async function cargarLista() {
-  const { data, error } = await db.from("diag_chats").select("id,titulo,orden_id,estado,actualizado_en,informe_guardado_en,opciones").eq("archivado", false).order("actualizado_en", { ascending: false }).limit(200);
-  if (error) { $("items").innerHTML = `<div class="error">${esc(error.message)}</div>`; return; }
-  chats = (data ?? []).filter((c) => !c.opciones?.prueba);
-  pintarLista();
-}
-function pintarLista() {
-  const q = $("buscar").value.trim().toLowerCase();
-  const xs = chats.filter((c) => !q || (c.titulo ?? "").toLowerCase().includes(q));
-  $("items").innerHTML = xs.length ? xs.map((c) => `
-    <button class="item" data-id="${c.id}">
-      <div class="t">${ocupado(c.estado) ? '<span class="punto"></span>' : ""}${esc(c.titulo)}</div>
-      <div class="s">${hora(c.actualizado_en)}${c.estado === "error" ? " · con error" : ""}${c.informe_guardado_en ? " · informe guardado en la OT" : ""}</div>
-    </button>`).join("") : `<div class="vacio">${q ? "Nada con ese texto." : "Todavía no hay diagnósticos.<br>Toca <b>Nuevo diagnóstico</b> para partir."}</div>`;
-}
-$("buscar").oninput = pintarLista;
-$("items").onclick = (e) => { const b = e.target.closest(".item"); if (b) abrirChat(b.dataset.id); };
+// ---------- Datos: un chat, por dentro una fila por patente ----------
+const LIGERO = "id,titulo,patente,orden_id,estado,progreso,parcial,razonamiento_parcial,error,informe,informe_guardado_en,trabajo_inicio,actualizado_en,opciones";
+let filas = [], limite = 25, activa = null, forzar = null, sondeo = null, urls = {}, pendientes = [], infFila = null, esperandoInforme = null;
+const fila = (id) => filas.find((f) => f.id === id);
+const ocupadaFila = () => filas.find((f) => ocupado(f.estado));
+const etiqueta = (f) => f?.patente ? `${f.patente}${f.titulo && f.titulo.includes("OT-") ? " · " + f.titulo.split(" · ").find((x) => x.startsWith("OT-")) : ""}` : "General";
 
-// ---------- Elegir OT ----------
-let modoOT = "nuevo", tOT = null;
-function abrirOT(modo) {
-  modoOT = modo; $("mOTTitulo").textContent = modo === "nuevo" ? "Nuevo diagnóstico" : "Vincular a una OT";
-  $("otSin").classList.toggle("oculto", modo !== "nuevo");
-  $("otBuscar").value = ""; $("mOT").classList.remove("oculto"); buscarOT(""); setTimeout(() => $("otBuscar").focus(), 50);
+async function cargar() {
+  const { data, error } = await db.from("diag_chats").select(LIGERO + ",vista").eq("creado_por", uid).eq("archivado", false).order("actualizado_en", { ascending: false }).limit(limite);
+  if (error) { $("hist").innerHTML = `<div class="error">${esc(error.message)}</div>`; return; }
+  filas = (data ?? []).filter((f) => !f.opciones?.prueba);
+  if (!activa || !fila(activa)) activa = filas[0]?.id ?? null;
+  pintarCab(); await pintarHist(true); pintarVivo(); programarSondeo();
 }
-async function buscarOT(q) {
-  let sel = db.from("ordenes").select("id,numero_ot,sintoma_cliente,sistema,tipo_modulo,estado,fecha_ingreso,clientes(nombre),vehiculos(patente)").order("fecha_ingreso", { ascending: false }).limit(25);
-  q = q.trim();
-  if (q) {
-    const n = q.match(/(\d{1,4})\s*$/);
-    const [{ data: vs }, { data: cs }] = await Promise.all([
-      db.from("vehiculos").select("id").ilike("patente", `%${q.replace(/[^A-Za-z0-9]/g, "")}%`).limit(20),
-      db.from("clientes").select("id").ilike("nombre", `%${q.replace(/[,()%]/g, "")}%`).limit(20),
-    ]);
-    const ors = [];
-    if (n) ors.push(`numero_ot.ilike.%${n[1].padStart(4, "0")}`);
-    if (vs?.length) ors.push(`vehiculo_id.in.(${vs.map((v) => v.id).join(",")})`);
-    if (cs?.length) ors.push(`cliente_id.in.(${cs.map((c) => c.id).join(",")})`);
-    ors.push(`sintoma_cliente.ilike.%${q.replace(/[,()%]/g, "")}%`);
-    sel = sel.or(ors.join(","));
-  }
-  const { data, error } = await sel;
-  if (error) { $("otRes").innerHTML = `<div class="error">${esc(error.message)}</div>`; return; }
-  $("otRes").innerHTML = (data ?? []).map((o) => `
-    <button class="item" data-ot="${o.id}">
-      <div class="t">${esc(o.numero_ot)} ${o.vehiculos?.patente ? "· " + esc(o.vehiculos.patente) : ""}</div>
-      <div class="s">${esc(o.clientes?.nombre ?? "")}${o.sistema || o.tipo_modulo ? " · " + esc(o.sistema || o.tipo_modulo) : ""} · ${esc(o.sintoma_cliente ?? "")}</div>
-    </button>`).join("") || `<div class="vacio">Sin OT con ese dato.</div>`;
+function pintarCab() {
+  const f = fila(activa);
+  $("ahoraTxt").innerHTML = forzar ? (forzar.general ? "Próximo mensaje: <b>general</b>" : `Próximo mensaje: <b>${esc(forzar.patente)}</b>`) : f ? `Ahora: <b>${esc(etiqueta(f))}</b>` : "Escribe la patente para empezar";
 }
-$("otBuscar").oninput = () => { clearTimeout(tOT); tOT = setTimeout(() => buscarOT($("otBuscar").value), 300); };
-$("otCancelar").onclick = () => $("mOT").classList.add("oculto");
-$("btnNuevo").onclick = () => abrirOT("nuevo");
-$("otSin").onclick = async () => { $("mOT").classList.add("oculto"); try { const r = await llamar("nuevo", {}); abrirChat(r.id); } catch (e) { toast(e.message); } };
-$("otRes").onclick = async (e) => {
-  const b = e.target.closest("[data-ot]"); if (!b) return;
-  $("mOT").classList.add("oculto");
-  try {
-    if (modoOT === "nuevo") { const r = await llamar("nuevo", { orden_id: Number(b.dataset.ot) }); abrirChat(r.id); }
-    else { const r = await llamar("vincular_ot", { chat_id: chat.id, orden_id: Number(b.dataset.ot) }); toast("Vinculada. La OT entra con tu próximo mensaje."); chat.titulo = r.titulo; chat.orden_id = Number(b.dataset.ot); pintarCab(); }
-  } catch (err) { toast(err.message); }
-};
-
-// ---------- Chat ----------
-let chat = null, sondeo = null, urls = {}, pendientes = [], inicioTrabajo = null;
 async function urlFoto(f) {
   const k = f.bucket + "/" + f.ruta; if (urls[k]) return urls[k];
   if (f.bucket === "archivos") urls[k] = db.storage.from("archivos").getPublicUrl(f.ruta).data.publicUrl;
   else { const { data } = await db.storage.from(f.bucket).createSignedUrl(f.ruta, 3600 * 6); urls[k] = data?.signedUrl ?? ""; }
   return urls[k];
 }
-async function abrirChat(id) {
-  history.pushState({ chat: id }, "", "#" + id);
-  const { data, error } = await db.from("diag_chats").select("id,titulo,orden_id,estado,progreso,parcial,razonamiento_parcial,error,vista,informe,informe_guardado_en,costo_usd,trabajo_inicio,actualizado_en").eq("id", id).maybeSingle();
-  if (error || !data) { toast("No pude abrir la conversación."); return; }
-  chat = data; pendientes = []; pintarPrevias();
-  ver("vChat"); pintarCab(); await pintarChat(true); programarSondeo();
+async function htmlMsg(m) {
+  if (m.rol === "user") {
+    let fotos = "";
+    if (m.fotos?.length) { const us = await Promise.all(m.fotos.map(urlFoto)); fotos = `<div class="fotos">${us.map((u) => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" loading="lazy"></a>`).join("")}</div>`; }
+    return `<div class="msg user"><div class="autor">${m.autor ? esc(m.autor) + " · " : ""}${hora(m.t)}</div>${fotos}${m.texto ? `<div class="burb">${esc(m.texto)}</div>` : ""}</div>`;
+  }
+  if (m.rol === "sistema") return `<div class="msg sistema">${esc(m.texto)}</div>`;
+  return `<div class="msg ia">${m.razonamiento ? `<details class="razon"><summary>Razonamiento</summary><div class="cuerpo">${esc(m.razonamiento)}</div></details>` : ""}<div class="md">${md(m.texto)}</div>
+    <div class="pie">${(m.herramientas ?? []).length ? `<span title="${esc(m.herramientas.join("\n"))}">🔎 ${m.herramientas.length} consulta${m.herramientas.length > 1 ? "s" : ""}</span>` : ""}
+    ${(m.fuentes ?? []).slice(0, 6).map((f) => `<a class="chipf" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a>`).join("")}
+    <span>${hora(m.t)}</span>${m.costo ? `<span>US$${Number(m.costo).toFixed(2)}</span>` : ""}<button class="copiar" data-t="${esc(m.texto)}">Copiar</button></div></div>`;
 }
-function pintarCab() {
-  $("cTitulo").firstChild.textContent = chat.titulo || "Diagnóstico";
-  $("cSub").textContent = chat.orden_id ? "Vinculado a la OT" : "Sin OT · puedes vincularla en ⋮";
-}
-async function pintarChat(alFinal) {
+async function pintarHist(alFinal) {
   const el = $("chat");
   const cerca = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
-  let h = "";
-  const vista = chat.vista ?? [];
-  if (!vista.length) h += `<div class="vacio">Cuéntale la falla como se la contarías a un colega: qué camión, qué síntoma, qué códigos. Sube fotos del Xentry, del multímetro o del conector. Todo queda aquí y el informe sale de esta conversación.</div>`;
-  for (const m of vista) {
-    if (m.rol === "user") {
-      let fotos = "";
-      if (m.fotos?.length) { const us = await Promise.all(m.fotos.map(urlFoto)); fotos = `<div class="fotos">${us.map((u) => `<a href="${esc(u)}" target="_blank"><img src="${esc(u)}" loading="lazy"></a>`).join("")}</div>`; }
-      h += `<div class="msg user">${m.autor ? `<div class="autor">${esc(m.autor)} · ${hora(m.t)}</div>` : ""}${fotos}${m.texto ? `<div class="burb">${esc(m.texto)}</div>` : ""}</div>`;
-    } else if (m.rol === "sistema") {
-      h += `<div class="msg sistema">${esc(m.texto)}</div>`;
-    } else {
-      h += `<div class="msg ia">${m.razonamiento ? `<details class="razon"><summary>Razonamiento</summary><div class="cuerpo">${esc(m.razonamiento)}</div></details>` : ""}<div class="md">${md(m.texto)}</div>
-        <div class="pie">${(m.herramientas ?? []).length ? `<span title="${esc(m.herramientas.join("\n"))}">🔎 ${m.herramientas.length} consulta${m.herramientas.length > 1 ? "s" : ""}</span>` : ""}
-        ${(m.fuentes ?? []).slice(0, 6).map((f) => `<a class="chipf" href="${esc(f.url)}" target="_blank" rel="noopener">${esc(f.titulo)}</a>`).join("")}
-        <span>${hora(m.t)}</span>${m.costo ? `<span>US$${Number(m.costo).toFixed(2)}</span>` : ""}<button class="copiar" data-t="${esc(m.texto)}">Copiar</button></div></div>`;
-    }
+  const todos = [];
+  for (const f of filas) for (const m of f.vista ?? []) todos.push({ ...m, _f: f.id, _p: f.patente ?? null });
+  todos.sort((a, b) => String(a.t).localeCompare(String(b.t)));
+  let h = filas.length >= limite ? `<button class="mas" id="btnMas">Ver conversaciones más antiguas</button>` : "";
+  if (!todos.length) h += `<div class="vacio">Háblale como a un colega: la patente, la falla, los códigos. Sube fotos del Xentry, del multímetro o del conector.<br><br>Cuando nombras una patente, queda ligado a ese camión y a su historial del taller. El informe sale de aquí mismo.</div>`;
+  let prev;
+  for (const m of todos) {
+    if (m._f !== prev) { const f = fila(m._f); h += `<div class="divisor"><b>${esc(etiqueta(f))}</b></div>`; prev = m._f; }
+    h += await htmlMsg(m);
   }
-  if (ocupado(chat.estado)) {
-    h += `<div class="msg ia">${chat.razonamiento_parcial ? `<details class="razon"><summary>Razonamiento (en vivo)</summary><div class="cuerpo">${esc(chat.razonamiento_parcial)}</div></details>` : ""}
-      ${chat.parcial ? `<div class="md">${md(chat.parcial)}</div>` : ""}
-      <div class="progreso"><div class="spin"></div><span id="progTxt">${esc(chat.progreso || (chat.estado === "informe_en_cola" ? "Redactando el informe…" : "Pensando…"))}</span><span id="progSeg"></span></div></div>`;
-  } else if (chat.estado === "error") {
-    h += `<div class="msg ia"><div class="error">Se cortó: ${esc(chat.error || "error desconocido")}</div><div style="margin-top:8px"><button class="btn sec" id="btnReintentar">Reintentar</button></div></div>`;
-  }
-  const abiertos = [...el.querySelectorAll("details.razon")].map((d) => d.open);
-  el.innerHTML = h;
-  el.querySelectorAll("details.razon").forEach((d, i) => { if (abiertos[i]) d.open = true; });
-  const re = $("btnReintentar"); if (re) re.onclick = async () => { try { await llamar("reintentar", { chat_id: chat.id }); chat.estado = "en_cola"; inicioTrabajo = Date.now(); pintarChat(true); programarSondeo(); } catch (e) { toast(e.message); } };
+  const abiertos = [...$("hist").querySelectorAll("details.razon")].map((d) => d.open);
+  $("hist").innerHTML = h;
+  $("hist").querySelectorAll("details.razon").forEach((d, i) => { if (abiertos[i]) d.open = true; });
+  const mas = $("btnMas"); if (mas) mas.onclick = () => { limite += 25; cargar(); };
   if (alFinal || cerca) el.scrollTop = el.scrollHeight;
+}
+function pintarVivo() {
+  const f = ocupadaFila() ?? fila(activa);
+  let h = "";
+  if (f && ocupado(f.estado)) {
+    const seg = f.estado === "pensando" && f.trabajo_inicio ? Math.max(0, Math.round((Date.now() - new Date(f.trabajo_inicio).getTime()) / 1000)) : null;
+    h = `<div class="msg ia">${f.razonamiento_parcial ? `<details class="razon" id="razVivo"><summary>Razonamiento (en vivo)</summary><div class="cuerpo">${esc(f.razonamiento_parcial)}</div></details>` : ""}
+      ${f.parcial ? `<div class="md">${md(f.parcial)}</div>` : ""}
+      <div class="progreso"><div class="spin"></div><span>${esc(f.progreso || (f.estado === "informe_en_cola" ? "Redactando el informe…" : "Pensando…"))}${seg !== null ? ` · ${seg} s` : ""}</span></div></div>`;
+  } else if (f && f.estado === "error") {
+    h = `<div class="msg ia"><div class="error">Se cortó: ${esc(f.error || "error desconocido")}</div><div style="margin-top:8px"><button class="btn sec" id="btnReintentar" data-id="${f.id}">Reintentar</button></div></div>`;
+  }
+  const el = $("chat"), cerca = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+  const abierto = $("razVivo")?.open;
+  $("vivo").innerHTML = h;
+  if (abierto && $("razVivo")) $("razVivo").open = true;
+  const re = $("btnReintentar");
+  if (re) re.onclick = async () => { try { await llamar("reintentar", { chat_id: re.dataset.id }); const x = fila(re.dataset.id); x.estado = "en_cola"; pintarVivo(); programarSondeo(); } catch (e) { toast(e.message); } };
+  if (cerca) el.scrollTop = el.scrollHeight;
   actualizarBoton();
 }
 $("chat").onclick = (e) => { const b = e.target.closest(".copiar"); if (b) { navigator.clipboard?.writeText(b.dataset.t); toast("Copiado"); } };
-function programarSondeo() {
-  clearTimeout(sondeo);
-  if (!chat) return;
-  sondeo = setTimeout(refrescar, ocupado(chat.estado) ? 1300 : 8000);
-}
+
+function programarSondeo() { clearTimeout(sondeo); sondeo = setTimeout(refrescar, ocupadaFila() ? 1300 : 8000); }
 async function refrescar() {
-  if (!chat || $("vChat").classList.contains("oculto")) return;
-  const antes = chat.estado, antesAct = chat.actualizado_en;
-  const { data } = await db.from("diag_chats").select("estado,progreso,parcial,razonamiento_parcial,error,actualizado_en,trabajo_inicio,informe,informe_guardado_en,titulo,orden_id").eq("id", chat.id).maybeSingle();
-  if (data) {
-    const informeNuevo = data.informe?.generado_en && data.informe?.generado_en !== chat.informe?.generado_en;
-    Object.assign(chat, data);
-    if (antes !== data.estado && !ocupado(data.estado) || (!ocupado(data.estado) && antesAct !== data.actualizado_en)) {
-      const { data: full } = await db.from("diag_chats").select("vista").eq("id", chat.id).maybeSingle();
-      if (full) chat.vista = full.vista;
-      await pintarChat(false);
-      if (informeNuevo && esperandoInforme) { esperandoInforme = false; abrirInforme(); }
-    } else if (ocupado(data.estado)) await pintarChat(false);
-    if (ocupado(data.estado)) { const s = Math.round((Date.now() - new Date(data.trabajo_inicio || Date.now()).getTime()) / 1000); const e = $("progSeg"); if (e && data.estado === "pensando" && s >= 0) e.textContent = ` · ${s} s`; }
+  if (!uid || document.hidden) { programarSondeo(); return; }
+  const oc = ocupadaFila();
+  if (oc) {
+    const { data } = await db.from("diag_chats").select(LIGERO).eq("id", oc.id).maybeSingle();
+    if (data) {
+      const informeNuevo = data.informe?.generado_en && data.informe.generado_en !== oc.informe?.generado_en;
+      Object.assign(oc, data);
+      if (!ocupado(data.estado)) {
+        const { data: v } = await db.from("diag_chats").select("vista").eq("id", oc.id).maybeSingle();
+        if (v) oc.vista = v.vista;
+        await pintarHist(false);
+        if (informeNuevo && esperandoInforme === oc.id) { esperandoInforme = null; abrirInforme(oc); }
+      }
+      pintarVivo();
+    }
+  } else {
+    // Revisa si algo cambió (por ejemplo, desde otro teléfono).
+    const { data } = await db.from("diag_chats").select("id,actualizado_en").eq("creado_por", uid).eq("archivado", false).order("actualizado_en", { ascending: false }).limit(1);
+    const top = data?.[0];
+    if (top && (!fila(top.id) || fila(top.id).actualizado_en !== top.actualizado_en)) { await cargar(); return; }
   }
   programarSondeo();
 }
-$("btnVolver").onclick = () => history.back();
-window.onpopstate = () => { if (!location.hash) { chat = null; clearTimeout(sondeo); ver("vLista"); cargarLista(); } else if (!chat) abrirChat(location.hash.slice(1)); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden && uid) refrescar(); });
+
+// ---------- Cambiar camión ----------
+function abrirCamion() {
+  const vistas = [...new Set(filas.filter((f) => f.patente).map((f) => f.patente))].slice(0, 8);
+  $("camChips").innerHTML = vistas.map((p) => `<button class="chip${forzar?.patente === p ? " on" : ""}" data-p="${esc(p)}">${esc(p)}</button>`).join("") + `<button class="chip${forzar?.general ? " on" : ""}" data-p="">General (sin camión)</button>`;
+  $("camPat").value = ""; $("mCamion").classList.remove("oculto");
+}
+$("btnAhora").onclick = abrirCamion;
+$("camCancelar").onclick = () => $("mCamion").classList.add("oculto");
+$("camChips").onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; forzar = b.dataset.p ? { patente: b.dataset.p } : { general: true }; $("mCamion").classList.add("oculto"); pintarCab(); ta.focus(); };
+$("camUsar").onclick = () => { const p = $("camPat").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (p.length < 5) { toast("Escribe la patente completa."); return; } forzar = { patente: p }; $("mCamion").classList.add("oculto"); pintarCab(); ta.focus(); };
 
 // ---------- Componer ----------
 const ta = $("texto");
 ta.oninput = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, innerHeight * 0.4) + "px"; actualizarBoton(); };
-function actualizarBoton() { $("btnEnviar").disabled = !chat || ocupado(chat.estado) || (!ta.value.trim() && !pendientes.length); }
+function actualizarBoton() { $("btnEnviar").disabled = !!ocupadaFila() || (!ta.value.trim() && !pendientes.length); }
 function comprimir(file) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -470,16 +459,17 @@ $("btnEnviar").onclick = async () => {
   $("btnEnviar").disabled = true;
   try {
     for (let i = 0; i < pendientes.length; i++) {
-      const ruta = `${chat.id}/${Date.now()}-${i}.jpg`;
+      const ruta = `${uid}/${Date.now()}-${i}.jpg`;
       const { error } = await db.storage.from(BUCKET).upload(ruta, pendientes[i].blob, { contentType: "image/jpeg" });
       if (error) throw new Error("No se pudo subir una foto: " + error.message);
       fotos.push({ bucket: BUCKET, ruta });
     }
-    await llamar("enviar", { chat_id: chat.id, texto, fotos });
-    chat.vista = [...(chat.vista ?? []), { rol: "user", texto, fotos, t: new Date().toISOString() }];
-    chat.estado = "en_cola"; chat.parcial = null; chat.razonamiento_parcial = null; chat.progreso = "Pensando…";
+    const r = await llamar("enviar_unico", { texto, fotos, ...(forzar ?? {}) });
+    forzar = null; activa = r.chat_id;
     ta.value = ""; ta.oninput(); pendientes = []; pintarPrevias();
-    await pintarChat(true); programarSondeo();
+    await cargar();
+    const f = fila(r.chat_id); if (f && !ocupado(f.estado)) { f.estado = "en_cola"; pintarVivo(); }
+    $("chat").scrollTop = $("chat").scrollHeight;
   } catch (e) { toast(e.message, 4000); actualizarBoton(); }
 };
 ta.onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey && matchMedia("(pointer:fine)").matches) { e.preventDefault(); $("btnEnviar").click(); } };
@@ -515,36 +505,56 @@ $("btnMenu").onclick = (e) => { e.stopPropagation(); $("menu").classList.toggle(
 document.addEventListener("click", () => $("menu").classList.add("oculto"));
 $("menu").onclick = async (e) => {
   const m = e.target.dataset.m; if (!m) return;
-  if (m === "informe") pedirInforme();
-  if (m === "verinforme") { if (chat.informe) abrirInforme(); else toast("Todavía no hay informe. Usa Generar informe."); }
-  if (m === "ot") abrirOT("vincular");
-  if (m === "renombrar") { const t = prompt("Nombre de la conversación", chat.titulo); if (t) { await llamar("renombrar", { chat_id: chat.id, titulo: t }); chat.titulo = t; pintarCab(); } }
-  if (m === "archivar") { if (confirm("¿Archivar esta conversación? Deja de aparecer en la lista.")) { await llamar("archivar", { chat_id: chat.id }); history.back(); } }
+  if (m === "informe") elegirInforme();
+  if (m === "camion") abrirCamion();
+  if (m === "salir" && confirm("¿Salir de la cuenta?")) { await db.auth.signOut(); uid = null; ver("vLogin"); }
 };
 
-// ---------- Informe ----------
-let esperandoInforme = false;
-$("btnInforme").onclick = () => { if (chat.informe && !ocupado(chat.estado)) abrirInforme(); else pedirInforme(); };
-async function pedirInforme() {
-  if (ocupado(chat.estado)) { toast("Espera a que termine de responder."); return; }
-  if (!(chat.vista ?? []).length) { toast("Primero conversa el caso."); return; }
-  try { await llamar("informe", { chat_id: chat.id }); esperandoInforme = true; chat.estado = "informe_en_cola"; chat.parcial = null; chat.razonamiento_parcial = null; chat.progreso = "Redactando el informe…"; await pintarChat(true); programarSondeo(); toast("Redactando el informe con toda la conversación…"); }
-  catch (e) { toast(e.message); }
+// ---------- Informe: elegir camión ----------
+$("btnInforme").onclick = elegirInforme;
+function elegirInforme() {
+  if (ocupadaFila()) { toast("Espera a que termine de responder."); return; }
+  const xs = filas.filter((f) => (f.vista ?? []).some((m) => m.rol === "user"));
+  if (!xs.length) { toast("Primero conversa el caso."); return; }
+  xs.sort((a, b) => (a.id === activa ? -1 : b.id === activa ? 1 : 0));
+  $("infRes").innerHTML = xs.map((f) => `
+    <div class="item" style="display:flex;gap:8px;align-items:center">
+      <div style="flex:1;min-width:0"><div class="t">${esc(etiqueta(f))}</div><div class="s">${hora(f.actualizado_en)}${f.informe_guardado_en ? " · guardado en la OT" : f.informe ? " · ya tiene informe" : ""}</div></div>
+      ${f.informe ? `<button class="btn sec" data-ver="${f.id}">Ver</button>` : ""}
+      <button class="btn acento" data-gen="${f.id}">${f.informe ? "Nuevo" : "Generar"}</button>
+    </div>`).join("");
+  $("mInf").classList.remove("oculto");
 }
+$("infCancelar").onclick = () => $("mInf").classList.add("oculto");
+$("infRes").onclick = (e) => {
+  const v = e.target.closest("[data-ver]"), g = e.target.closest("[data-gen]");
+  if (v) { $("mInf").classList.add("oculto"); abrirInforme(fila(v.dataset.ver)); }
+  if (g) { $("mInf").classList.add("oculto"); pedirInforme(fila(g.dataset.gen)); }
+};
+async function pedirInforme(f) {
+  if (!f) return;
+  if (ocupadaFila()) { toast("Espera a que termine de responder."); return; }
+  try {
+    await llamar("informe", { chat_id: f.id });
+    esperandoInforme = f.id; f.estado = "informe_en_cola"; f.parcial = null; f.razonamiento_parcial = null; f.progreso = `Redactando el informe de ${etiqueta(f)}…`;
+    pintarVivo(); programarSondeo(); $("chat").scrollTop = $("chat").scrollHeight;
+  } catch (e) { toast(e.message); }
+}
+async function abrirInforme(f) { if (!f?.informe) return; infFila = f; await pintarInforme(); }
 const SECCIONES = [["antecedentes", "1. Antecedentes"], ["detalle_diagnostico", "2. Trabajos realizados"], ["resultado_pruebas", "3. Resultado final"], ["causa_conclusion", "4. Conclusión técnica"]];
-async function abrirInforme() {
-  const inf = chat.informe; if (!inf) return;
+async function pintarInforme() {
+  const inf = infFila.informe; if (!inf) return;
   let o = null, neto = 0;
-  if (chat.orden_id) {
-    const { data } = await db.from("ordenes").select("numero_ot,tipo_trabajo,tipo_modulo,sistema,fecha_cierre,clientes(nombre,rut),vehiculos(patente,modelo)").eq("id", chat.orden_id).maybeSingle();
+  if (infFila.orden_id) {
+    const { data } = await db.from("ordenes").select("numero_ot,tipo_trabajo,tipo_modulo,sistema,fecha_cierre,clientes(nombre,rut),vehiculos(patente,modelo)").eq("id", infFila.orden_id).maybeSingle();
     o = data;
-    const { data: m } = await db.rpc("ordenes_montos", { p_orden_id: chat.orden_id }); neto = m?.[0]?.monto_final || 0;
+    const { data: m } = await db.rpc("ordenes_montos", { p_orden_id: infFila.orden_id }); neto = m?.[0]?.monto_final || 0;
   }
   const iva = Math.round(neto * 0.19);
   const serv = o?.tipo_trabajo === "servicio";
   $("infAviso").innerHTML = (inf.datos_faltantes?.length ? `<div class="aviso"><b>Falta para cerrarlo bien:</b><br>${inf.datos_faltantes.map(esc).join("<br>")}</div>` : "") +
-    (chat.informe_guardado_en ? `<div class="aviso">Guardado en la OT el ${hora(chat.informe_guardado_en)}.</div>` : "") +
-    (!chat.orden_id ? `<div class="aviso">Esta conversación no tiene OT. Vincúlala en ⋮ para poder guardarlo en la OT.</div>` : "");
+    (infFila.informe_guardado_en ? `<div class="aviso">Guardado en la OT el ${hora(infFila.informe_guardado_en)}.</div>` : "") +
+    (!infFila.orden_id ? `<div class="aviso">Esta conversación no tiene OT. Toca <b>Vincular a una OT</b> abajo para poder guardarlo en la OT.</div>` : "");
   $("hoja").innerHTML = `<div class="hoja">
     <div class="cab"><h1>PAZ SERVICES &nbsp;|&nbsp; INFORME TÉCNICO</h1>
       <div class="sub">${serv ? "Servicio técnico en terreno" : "Reparación de módulos electrónicos"} Mercedes Benz &middot; Talca${o ? " &middot; " + esc(o.numero_ot) : ""}</div></div>
@@ -561,32 +571,68 @@ async function abrirInforme() {
     <h3>${o ? "6" : "5"}. Observaciones</h3><p contenteditable="true" data-k="observaciones">${esc(inf.observaciones || "Sin observaciones.")}</p>
     <div class="responsables"><strong>Técnicos responsables</strong><br>Jonatan Toledo &middot; Jonatan Osores<br>Paz Services LTDA.</div>
   </div>`;
-  $("btnGuardarOT").disabled = !chat.orden_id;
+  $("btnGuardarOT").disabled = !infFila.orden_id;
+  $("btnVincular").classList.toggle("oculto", !!infFila.orden_id);
   $("vInforme").classList.remove("oculto");
 }
 function leerHoja() {
-  const inf = { ...(chat.informe ?? {}) };
+  const inf = { ...(infFila.informe ?? {}) };
   for (const p of $("hoja").querySelectorAll("p[data-k]")) inf[p.dataset.k] = p.innerText.trim();
   return inf;
 }
 $("btnCerrarInf").onclick = () => $("vInforme").classList.add("oculto");
 $("btnImprimir").onclick = () => window.print();
-$("btnRegenerar").onclick = () => { $("vInforme").classList.add("oculto"); pedirInforme(); };
+$("btnRegenerar").onclick = () => { $("vInforme").classList.add("oculto"); pedirInforme(infFila); };
 $("btnGuardarOT").onclick = async () => {
   if (!confirm("Esto deja este informe como el informe de la OT en la app del taller (reemplaza el diagnóstico guardado). ¿Guardar?")) return;
   $("btnGuardarOT").disabled = true;
-  try { const r = await llamar("guardar_en_ot", { chat_id: chat.id, informe: leerHoja() }); chat.informe = leerHoja(); chat.informe_guardado_en = r.guardado_en; toast("Guardado en la OT."); abrirInforme(); }
+  try { const r = await llamar("guardar_en_ot", { chat_id: infFila.id, informe: leerHoja() }); infFila.informe = leerHoja(); infFila.informe_guardado_en = r.guardado_en; toast("Guardado en la OT."); pintarInforme(); }
   catch (e) { toast(e.message, 4000); $("btnGuardarOT").disabled = false; }
+};
+
+
+// ---------- Vincular OT (solo si el camión no tenía OT abierta) ----------
+let tOT = null;
+$("btnVincular").onclick = () => { $("otBuscar").value = infFila?.patente ?? ""; $("mOT").classList.remove("oculto"); buscarOT($("otBuscar").value); };
+async function buscarOT(q) {
+  let sel = db.from("ordenes").select("id,numero_ot,sintoma_cliente,sistema,tipo_modulo,estado,fecha_ingreso,clientes(nombre),vehiculos(patente)").order("fecha_ingreso", { ascending: false }).limit(25);
+  q = q.trim();
+  if (q) {
+    const n = q.match(/^\D*(\d{1,4})\s*$/);
+    const [{ data: vs }, { data: cs }] = await Promise.all([
+      db.from("vehiculos").select("id").ilike("patente", `%${q.replace(/[^A-Za-z0-9]/g, "")}%`).limit(20),
+      db.from("clientes").select("id").ilike("nombre", `%${q.replace(/[,()%]/g, "")}%`).limit(20),
+    ]);
+    const ors = [];
+    if (n) ors.push(`numero_ot.ilike.%${n[1].padStart(4, "0")}`);
+    if (vs?.length) ors.push(`vehiculo_id.in.(${vs.map((v) => v.id).join(",")})`);
+    if (cs?.length) ors.push(`cliente_id.in.(${cs.map((c) => c.id).join(",")})`);
+    ors.push(`sintoma_cliente.ilike.%${q.replace(/[,()%]/g, "")}%`);
+    sel = sel.or(ors.join(","));
+  }
+  const { data, error } = await sel;
+  if (error) { $("otRes").innerHTML = `<div class="error">${esc(error.message)}</div>`; return; }
+  $("otRes").innerHTML = (data ?? []).map((o) => `
+    <button class="item" data-ot="${o.id}">
+      <div class="t">${esc(o.numero_ot)} ${o.vehiculos?.patente ? "· " + esc(o.vehiculos.patente) : ""}</div>
+      <div class="s">${esc(o.clientes?.nombre ?? "")}${o.sistema || o.tipo_modulo ? " · " + esc(o.sistema || o.tipo_modulo) : ""} · ${esc(o.sintoma_cliente ?? "")}</div>
+    </button>`).join("") || `<div class="vacio">Sin OT con ese dato.</div>`;
+}
+$("otBuscar").oninput = () => { clearTimeout(tOT); tOT = setTimeout(() => buscarOT($("otBuscar").value), 300); };
+$("otCancelar").onclick = () => $("mOT").classList.add("oculto");
+$("otRes").onclick = async (e) => {
+  const b = e.target.closest("[data-ot]"); if (!b) return;
+  $("mOT").classList.add("oculto");
+  try { const r = await llamar("vincular_ot", { chat_id: infFila.id, orden_id: Number(b.dataset.ot) }); infFila.titulo = r.titulo; infFila.orden_id = Number(b.dataset.ot); toast("Listo, ligado a la OT."); pintarInforme(); }
+  catch (err) { toast(err.message); }
 };
 
 // ---------- Arranque ----------
 async function arrancar() {
   const t = await token();
   if (!t) { ver("vLogin"); return; }
-  ver("vLista"); await cargarLista();
-  if (location.hash.length > 5) abrirChat(location.hash.slice(1));
+  ver("vChat"); await cargar();
 }
-document.addEventListener("visibilitychange", () => { if (!document.hidden && chat) refrescar(); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 arrancar();
 </script>
